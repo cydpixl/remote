@@ -1,0 +1,12 @@
+{
+  "version": "0.7.12",
+  "date": "2026-12-01",
+  "releases": [
+    {
+      "name": "Remote",
+      "file": "Remote-0.7.12-x64-Setup.exe",
+      "bytes": 7335085,
+      "sha256": "804d6f219cde93e73c87374808f14e5d1c9649ed151fc5ce5de0e5401c4a1b30"
+    }
+  ]
+}
