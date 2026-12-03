@@ -3,12 +3,17 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import remote from './remote.mjs'
 
-const port = Number(process.env.PORT ?? 41096)
+const port = Number(process.env.PORT ?? (process.env.RENDER ? 10000 : 41096))
 const origin = new URL(process.env.RENDER_EXTERNAL_URL ?? `http://localhost:${port}`).origin
 
 createServer(async (incoming, outgoing) => {
   if (!incoming.url?.startsWith('/') || incoming.url.startsWith('//')) {
     outgoing.writeHead(400).end()
+    return
+  }
+
+  if (['GET', 'HEAD'].includes(incoming.method) && incoming.url === '/healthz') {
+    outgoing.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('ready')
     return
   }
 
@@ -30,4 +35,4 @@ createServer(async (incoming, outgoing) => {
     if (outgoing.headersSent) outgoing.destroy()
     else outgoing.writeHead(502, { 'Cache-Control': 'no-store' }).end('Remote gateway unavailable.')
   }
-}).listen(port, '0.0.0.0')
+}).listen(port, '0.0.0.0', () => console.log(`Remote gateway listening on port ${port}`))
