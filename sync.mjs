@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const cloudflare = 'https://remote-pc-16d.pages.dev'
-const browserSignIn = 'https://remote-play-pixl.onrender.com/'
+const browserSignIn = 'https://remote-play-pixl.pages.dev/'
 const githubBase = '/remote/'
 const output = fileURLToPath(new URL('docs/', import.meta.url))
 const pages = [

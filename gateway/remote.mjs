@@ -9,7 +9,7 @@ function message(body, status) {
   return new Response(body, { status, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' } })
 }
 
-export default async function remote(request) {
+export default async function remote(request, resolveGateway = () => gateway) {
   const url = new URL(request.url)
   const path = url.pathname
   if (path === '/robots.txt') return message('User-agent: *\nDisallow: /\n', 200)
@@ -25,19 +25,19 @@ export default async function remote(request) {
   const signIn = read && path === '/' && (!cookie || url.searchParams.has('signin'))
   const loginQuality = path === '/quality.mjs' && !url.searchParams.has('v')
   const fromPortal = read && (signIn || loginQuality || portalFiles.has(path) || (!cookie && guestFiles.has(path)))
-  const destination = new URL(fromPortal ? portal : gateway)
-  destination.pathname = path
-  destination.search = url.search
-
   const headers = new Headers({ 'accept-encoding': 'identity' })
   for (const name of forwardedHeaders) {
     const value = request.headers.get(name)
     if (value) headers.set(name, value)
   }
   if (!fromPortal && cookie) headers.set('cookie', cookie)
-  if (!read) headers.set('origin', path === '/remote/login' ? portal : gateway)
-
   try {
+    const upstream = fromPortal ? portal : await resolveGateway()
+    const destination = new URL(upstream)
+    destination.pathname = path
+    destination.search = url.search
+    if (!read) headers.set('origin', path === '/remote/login' ? portal : upstream)
+
     const response = await fetch(destination, {
       method: request.method,
       headers,
@@ -57,7 +57,8 @@ export default async function remote(request) {
     const location = outgoing.get('location')
     if (location) {
       const next = new URL(location, destination)
-      if (next.origin === gateway || (next.origin === portal && !next.pathname.endsWith('.wasm'))) {
+      if ((!fromPortal && next.origin === upstream) ||
+          (next.origin === portal && !next.pathname.endsWith('.wasm'))) {
         outgoing.set('location', next.pathname + next.search + next.hash)
       }
     }
