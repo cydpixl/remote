@@ -1,6 +1,6 @@
 const portal = 'https://remote-play-pixl.web.app'
 const gateway = 'https://remote-play-gateway.cydpixl7.workers.dev'
-const portalFiles = new Set(['/access.html', '/games.html', '/auth.mjs', '/quality.mjs', '/remote-icon.png'])
+const portalFiles = new Set(['/access.html', '/games.html', '/auth.mjs', '/remote-icon.png'])
 const guestFiles = new Set(['/library.css', '/catalog.css', '/catalog.mjs', '/catalog-view.mjs', '/catalog.json', '/artwork.mjs'])
 const forwardedHeaders = ['accept', 'content-type', 'if-match', 'range', 'sec-fetch-site']
 const sessionName = '__Host-remote-session'
@@ -23,7 +23,8 @@ export default async function remote(request) {
   const cookie = (request.headers.get('cookie') ?? '').split(';')
     .map(value => value.trim()).find(value => value.startsWith(sessionName + '='))
   const signIn = read && path === '/' && (!cookie || url.searchParams.has('signin'))
-  const fromPortal = read && (signIn || portalFiles.has(path) || (!cookie && guestFiles.has(path)))
+  const loginQuality = path === '/quality.mjs' && !url.searchParams.has('v')
+  const fromPortal = read && (signIn || loginQuality || portalFiles.has(path) || (!cookie && guestFiles.has(path)))
   const destination = new URL(fromPortal ? portal : gateway)
   destination.pathname = path
   destination.search = url.search
