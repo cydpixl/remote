@@ -51,6 +51,8 @@ export default async function remote(request) {
     outgoing.set('Cache-Control', 'private, no-store')
     outgoing.set('X-Content-Type-Options', 'nosniff')
     outgoing.set('X-Robots-Tag', 'noindex, nofollow')
+    // Keep the Origin header on same-site form submissions without exposing a cross-site referrer.
+    outgoing.set('Referrer-Policy', 'same-origin')
 
     const location = outgoing.get('location')
     if (location) {
